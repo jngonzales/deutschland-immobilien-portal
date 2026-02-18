@@ -1,0 +1,8 @@
+import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
+import { getPortalProperties } from '@/lib/cms'
+import { propertyJsonLd } from '@/lib/seo'
+import { InquiryForm } from '@/components/InquiryForm'
+export async function generateStaticParams() { return (await getPortalProperties()).map(({ slug }) => ({ slug })) }
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const p = (await getPortalProperties()).find((x) => x.slug === (await params).slug); return p ? { title: p.title, description: p.description, alternates: { canonical: `/immobilien/${p.slug}` } } : {} }
+export default async function PropertyPage({ params }: { params: Promise<{ slug: string }> }) { const p = (await getPortalProperties()).find((x) => x.slug === (await params).slug); if (!p) notFound(); const json = propertyJsonLd(p); return <main className="mx-auto max-w-6xl px-5 py-12"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json) }} /><p className="text-moss">{p.city} · {p.type}</p><h1 className="mt-2 text-4xl font-bold">{p.title}</h1><img src={p.image} alt="" className="mt-7 h-96 w-full rounded-lg object-cover" /><div className="mt-8 grid gap-10 md:grid-cols-3"><article className="md:col-span-2"><p className="text-2xl font-bold">{p.price.toLocaleString('de-DE')} €</p><p className="mt-3">{p.rooms} Zimmer · {p.area} m²</p><p className="mt-6 text-lg">{p.description}</p></article><aside className="rounded-lg bg-white p-6"><h2 className="text-xl font-bold">Interesse?</h2><div className="mt-4"><InquiryForm source={`/immobilien/${p.slug}`} property={p.title} /></div></aside></div></main> }
