@@ -1,0 +1,8 @@
+import Link from 'next/link'
+import type { Metadata } from 'next'
+import { getPortalCities, getPortalProperties } from '@/lib/cms'
+import { PropertyCard } from '@/components/PropertyCard'
+import { SearchWidget } from '@/components/SearchWidget'
+import { InquiryForm } from '@/components/InquiryForm'
+export const metadata: Metadata = { alternates: { canonical: '/' } }
+export default async function Home() { const [properties, cities] = await Promise.all([getPortalProperties(), getPortalCities()]); return <main><section className="bg-ink px-5 py-20 text-white"><div className="mx-auto max-w-6xl"><p className="font-semibold text-amber-300">Immobilien mit Perspektive</p><h1 className="mt-3 max-w-3xl text-5xl font-bold">Ihr Zuhause in Deutschlands besten Lagen.</h1><div className="mt-8 text-ink"><SearchWidget /></div></div></section><section className="mx-auto max-w-6xl px-5 py-14"><div className="flex justify-between"><h2 className="text-3xl font-bold">Ausgewählte Immobilien</h2><Link href="/immobilien">Alle ansehen →</Link></div><div className="mt-7 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{properties.slice(0, 3).map((p) => <PropertyCard key={p.slug} property={p} />)}</div></section><section className="mx-auto max-w-6xl px-5 py-10"><h2 className="text-3xl font-bold">Unsere Standorte</h2><div className="mt-5 flex flex-wrap gap-3">{cities.map((city) => <Link className="rounded border border-moss px-4 py-2" href={`/standorte/${city.slug}`} key={city.slug}>{city.name}</Link>)}</div></section><section id="bewertung" className="mx-auto max-w-2xl px-5 py-14"><h2 className="text-3xl font-bold">Immobilie bewerten lassen</h2><p className="my-3">Erhalten Sie eine unverbindliche Ersteinschätzung.</p><InquiryForm kind="valuation" source="/" /></section></main> }
