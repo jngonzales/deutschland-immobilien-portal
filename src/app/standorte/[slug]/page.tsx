@@ -1,0 +1,7 @@
+import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
+import { getPortalCities, getPortalProperties } from '@/lib/cms'
+import { PropertyCard } from '@/components/PropertyCard'
+export async function generateStaticParams() { return (await getPortalCities()).map(({ slug }) => ({ slug })) }
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const city = (await getPortalCities()).find((x) => x.slug === (await params).slug); return city ? { title: `Immobilien in ${city.name}`, description: city.intro, alternates: { canonical: `/standorte/${city.slug}` } } : {} }
+export default async function CityPage({ params }: { params: Promise<{ slug: string }> }) { const [cities, properties] = await Promise.all([getPortalCities(), getPortalProperties()]); const city = cities.find((x) => x.slug === (await params).slug); if (!city) notFound(); const list = properties.filter((p) => p.city === city.name); const json = { '@context': 'https://schema.org', '@type': 'Place', name: city.name, description: city.intro }; return <main className="mx-auto max-w-6xl px-5 py-12"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json) }} /><h1 className="text-4xl font-bold">Immobilien in {city.name}</h1><p className="mt-4 max-w-2xl text-lg">{city.intro}</p><div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{list.map((p) => <PropertyCard key={p.slug} property={p} />)}</div></main> }
